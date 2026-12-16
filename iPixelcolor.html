@@ -1070,7 +1070,7 @@ async function loadImage(file) {
     if (img.isGif && 'ImageDecoder' in window) {
       const dec = new ImageDecoder({ data: await file.arrayBuffer(), type: 'image/gif' });
       await dec.tracks.ready;
-      const count = Math.min(dec.tracks.selectedTrack.frameCount, 150);
+      const count = dec.tracks.selectedTrack.frameCount;
       for (let i = 0; i < count; i++) {
         const { image } = await dec.decode({ frameIndex: i });
         img.sources.push({ bitmap: await shrink(image), delay: image.duration ? image.duration / 1000 : 100 });
