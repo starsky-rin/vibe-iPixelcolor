@@ -1,8 +1,20 @@
-# iPixel Color 64×20 Studio (PWA)
+# iPixel Color Studio for 64×20 Panels
 
-Web Bluetooth controller for iPixel Color LED panels (64×20), ported from
-[pypixelcolor](https://github.com/lucagoc/pypixelcolor). Open `iPixelcolor.html` over HTTPS (e.g. GitHub Pages) or `localhost`
-in Chrome/Edge (desktop or Android), or Bluefy on iPhone/iPad, then press **Connect panel**.
+**[Open iPixel Color Studio online](https://starsky-rin.github.io/vibe-iPixelcolor/)**
+
+A Web Bluetooth controller for iPixel Color LED panels, ported from
+[pypixelcolor](https://github.com/lucagoc/pypixelcolor). The preview, drawing canvas, and image output use
+the panel's 64×20 resolution. Text uses 16-pixel-high glyphs centered vertically in the preview.
+
+To connect directly, open the studio in a browser with Web Bluetooth, such as Chrome or Edge on
+Windows, Chrome on Android, or Bluefy on iPhone and iPad. Select **Connect panel**. Browsers
+with PWA support can install the studio and open it offline after the first visit.
+
+## Image and GIF import
+
+Use the **Image** tab to resize still images and GIFs to 64×20 with crop, fit, or stretch.
+Browsers with `ImageDecoder` import every GIF frame, with no 150-frame cap. The studio sends
+multi-frame images as animated GIFs. Browsers without `ImageDecoder` import only the first frame.
 
 ## Linux: local BLE bridge
 
@@ -16,7 +28,8 @@ python3 ipixel-bridge.py          # serves this folder + ws://localhost:8765/ble
 python3 ipixel-bridge.py --scan   # just list panels
 ```
 
-Open <http://localhost:8765/> and press **Connect panel**. *Connect through* (Device → Connection settings) is set to
+Run the bridge on the computer connected to the panel via Bluetooth. Open <http://localhost:8765/>
+and press **Connect panel**. *Connect through* (Device → Connection settings) is set to
 **Auto** by default: it uses the bridge when the page comes from the bridge or the browser has no Web Bluetooth.
 You can force **Local bridge** or **Web Bluetooth** there. The last panel is remembered, so reconnecting skips the scan.
 
