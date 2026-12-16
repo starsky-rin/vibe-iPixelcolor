@@ -2,7 +2,7 @@
 
 // Bump the version when releasing changes to any cached asset.
 const CACHE_PREFIX = 'ipixelcolor-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v3';
 const base = new URL('./', self.location.href);
 const assets = [
   'iPixelcolor.html',

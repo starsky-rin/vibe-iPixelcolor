@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f17">
-<meta name="description" content="Bluetooth controller for iPixel Color 96×16 LED panels.">
+<meta name="description" content="Bluetooth controller for iPixel Color 64×20 LED panels.">
 <meta name="application-name" content="iPixel Color">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,7 +51,7 @@ header.top{display:flex;align-items:center;gap:14px;justify-content:space-betwee
 #message{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#172034;color:#c9d5ee;font-size:14px;overflow-wrap:anywhere}
 #message.error{background:#3a1f29;color:#ffc4cc}#message.ok{background:#15302a;color:#b7f0d6}
 .stage{padding:14px;background:linear-gradient(#10151f,#0b0f17)}
-#led{display:block;width:100%;aspect-ratio:6/1;border-radius:8px;background:#05070b;image-rendering:auto}
+#led{display:block;width:100%;height:auto;border-radius:8px;background:#05070b;image-rendering:auto}
 #led.drawable{cursor:crosshair;touch-action:none}
 .stage-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
 #progress{width:100%;height:6px;margin-top:10px;accent-color:var(--accent)}
@@ -98,7 +98,7 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.7}
 <body>
 <main>
 <header class="top">
-  <div class="brand"><img src="./icons/ipixelcolor-192.png" alt=""><div><h1>iPixel Color</h1><span>96 × 16 LED panel studio</span></div></div>
+  <div class="brand"><img src="./icons/ipixelcolor-192.png" alt=""><div><h1>iPixel Color</h1><span>64 × 20 LED panel studio</span></div></div>
   <div class="row">
     <span class="pill" id="connPill" role="status">Disconnected</span>
     <button class="primary" id="connectBtn">Connect panel</button>
@@ -109,7 +109,7 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.7}
 <div id="message" role="status" aria-live="polite">Preview works offline. To control the panel, open this page in Chrome or Edge over HTTPS (or localhost) and press Connect.</div>
 
 <section class="card stage" aria-label="Panel preview">
-  <canvas id="led" width="1152" height="192" aria-label="96 by 16 LED preview"></canvas>
+  <canvas id="led" width="768" height="240" aria-label="64 by 20 LED preview"></canvas>
   <progress id="progress" max="1" value="0" hidden></progress>
   <div class="stage-meta"><span id="previewLabel">Preview</span><span id="deviceLabel">No panel connected</span></div>
   <div class="quick">
@@ -136,7 +136,7 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.7}
   <div class="card">
     <div class="field">
       <label for="textInput">Message</label>
-      <textarea id="textInput" rows="2" maxlength="600" spellcheck="false">[#ff9d5c]Hello[/] 96×16 你好 ✨</textarea>
+      <textarea id="textInput" rows="2" maxlength="600" spellcheck="false">[#ff9d5c]Hello[/] 64×20 你好 ✨</textarea>
     </div>
     <p class="hint">Inline colors: <span class="tag" data-insert="[#ff3b30]">[#ff3b30]</span> text <span class="tag" data-insert="[/]">[/]</span> · Emoji are sent as tiny pictures · Up to 255 characters · <span id="textCount">0</span> used</p>
     <div class="grid g4" style="margin-top:14px">
@@ -189,7 +189,7 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.7}
 <section class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
   <div class="card">
     <div class="drop" id="drop"><p>Drop a PNG, JPG, WebP or animated GIF here</p><div class="actions" style="justify-content:center"><button id="pickImage">Choose image…</button></div><input id="imageFile" type="file" accept="image/*" hidden></div>
-    <p class="hint" id="imageInfo">No image loaded. Images are resized to 96 × 16 before sending, like pypixelcolor does.</p>
+    <p class="hint" id="imageInfo">No image loaded. Images are resized to 64 × 20 before sending.</p>
     <div class="grid g4" style="margin-top:14px">
       <div class="field"><label for="fitMode">Resize</label><select id="fitMode"><option value="crop">Crop to fill</option><option value="fit">Fit (black bars)</option><option value="stretch">Stretch</option></select></div>
       <div class="field"><label for="pan">Crop position</label><input id="pan" type="range" min="0" max="100" value="50"></div>
@@ -319,7 +319,9 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.7}
 <script>
 'use strict';
 const P = window.IPixel;
-const W = 96, H = 16;
+const [W, H] = P.LED_SIZE_MAP[5];
+// The 64×20 panel's native text command uses 16-pixel glyphs.
+const GLYPH_HEIGHT = 16;
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const hexToRgb = h => P.parseColor(h);
@@ -387,7 +389,7 @@ const FONTS = {
   mono: { css: 'ui-monospace, Menlo, Consolas, monospace', weight: 'bold', size: 13, varWidth: false },
   custom: { css: '"IPXCustom", sans-serif', weight: '', size: 16, varWidth: true }
 };
-const gcan = document.createElement('canvas'); gcan.height = H;
+const gcan = document.createElement('canvas'); gcan.height = GLYPH_HEIGHT;
 const gctx = gcan.getContext('2d', { willReadFrequently: true });
 let glyphCache = new Map();
 let customFontLoaded = false;
@@ -408,10 +410,10 @@ function isWideChar(ch) {
 }
 function rasterize(text, width, s) {
   gcan.width = width; // also resets the context state
-  gctx.fillStyle = '#000'; gctx.fillRect(0, 0, width, H);
+  gctx.fillStyle = '#000'; gctx.fillRect(0, 0, width, GLYPH_HEIGHT);
   setFont(s); gctx.fillStyle = '#fff';
   gctx.fillText(text, 0, s.offset + ascentFor(s));
-  const d = gctx.getImageData(0, 0, width, H).data, mask = new Uint8Array(width * H);
+  const d = gctx.getImageData(0, 0, width, GLYPH_HEIGHT).data, mask = new Uint8Array(width * GLYPH_HEIGHT);
   for (let i = 0; i < mask.length; i++) mask[i] = d[i * 4] > s.threshold ? 1 : 0;
   return mask;
 }
@@ -462,8 +464,8 @@ function buildTextItems(raw, defaultHex, s) {
       const width = Math.ceil(gctx.measureText(run).width) + 4;
       const mask = rasterize(run, width, s);
       for (let x0 = 0; x0 < width; x0 += 8) {
-        const m = new Uint8Array(8 * H);
-        for (let y = 0; y < H; y++) for (let x = 0; x < 8 && x0 + x < width; x++) m[y * 8 + x] = mask[y * width + x0 + x];
+        const m = new Uint8Array(8 * GLYPH_HEIGHT);
+        for (let y = 0; y < GLYPH_HEIGHT; y++) for (let x = 0; x < 8 && x0 + x < width; x++) m[y * 8 + x] = mask[y * width + x0 + x];
         items.push({ kind: 'glyph', w: 8, mask: m, color: hexToRgb(def) });
       }
       run = '';
@@ -486,15 +488,15 @@ function buildTextItems(raw, defaultHex, s) {
 }
 function itemsToStrip(items) {
   const w = Math.max(1, items.reduce((n, it) => n + it.w, 0));
-  const rgba = new Uint8ClampedArray(w * H * 4);
+  const rgba = new Uint8ClampedArray(w * GLYPH_HEIGHT * 4);
   let x0 = 0;
   for (const it of items) {
-    for (let y = 0; y < H; y++) for (let x = 0; x < it.w; x++) {
+    for (let y = 0; y < GLYPH_HEIGHT; y++) for (let x = 0; x < it.w; x++) {
       const o = (y * w + x0 + x) * 4;
       if (it.kind === 'glyph') {
         if (it.mask[y * it.w + x]) { rgba[o] = it.color[0]; rgba[o + 1] = it.color[1]; rgba[o + 2] = it.color[2]; rgba[o + 3] = 255; }
       } else {
-        const i = (y * 16 + x) * 4;
+        const i = (y * it.w + x) * 4;
         rgba[o] = it.rgba[i]; rgba[o + 1] = it.rgba[i + 1]; rgba[o + 2] = it.rgba[i + 2]; rgba[o + 3] = 255;
       }
     }
@@ -503,12 +505,13 @@ function itemsToStrip(items) {
   return { w, rgba };
 }
 function blitStrip(strip, dx, { alpha = 1, colorAt = null } = {}) {
-  for (let y = 0; y < H; y++) for (let x = 0; x < strip.w; x++) {
+  const top = Math.floor((H - GLYPH_HEIGHT) / 2);
+  for (let y = 0; y < GLYPH_HEIGHT; y++) for (let x = 0; x < strip.w; x++) {
     const X = dx + x;
     if (X < 0 || X >= W) continue;
     const o = (y * strip.w + x) * 4;
     if (!strip.rgba[o + 3] || strip.rgba[o] + strip.rgba[o + 1] + strip.rgba[o + 2] < 24) continue;
-    setPx(X, y, colorAt ? colorAt(X, y) : [strip.rgba[o], strip.rgba[o + 1], strip.rgba[o + 2]], alpha);
+    setPx(X, top + y, colorAt ? colorAt(X, top + y) : [strip.rgba[o], strip.rgba[o + 1], strip.rgba[o + 2]], alpha);
   }
 }
 function quickStrip(text, colorHex) { return itemsToStrip(buildTextItems(text, colorHex, UNIFONT_SPEC)); }
@@ -759,7 +762,7 @@ async function connect() {
     setConnState('live');
     await fetchDeviceInfo();
     say(`Connected to ${ble.device.name || 'panel'}${ble.info ? ` · ${ble.info.width}×${ble.info.height}` : ''}. Time synced.`, 'ok');
-    if (ble.info && (ble.info.width !== W || ble.info.height !== H)) say(`Heads up: this panel reports ${ble.info.width}×${ble.info.height}; this studio is laid out for 96×16.`, 'error');
+    if (ble.info && (ble.info.width !== W || ble.info.height !== H)) say(`Heads up: this panel reports ${ble.info.width}×${ble.info.height}; this studio is laid out for ${W}×${H}.`, 'error');
     if (+$('brightness').value !== 80) sendBrightness();
   } catch (e) {
     if (e.name === 'NotFoundError') say('No panel selected. Make sure it is powered on and not connected to the phone app; tick "Show all Bluetooth devices" under Device if it is not listed.');
@@ -825,7 +828,7 @@ tabs.forEach((t, i) => {
 });
 renderers.idle = t => {
   clearFrame();
-  const s = idleStrip || (idleStrip = quickStrip('iPixel 96×16', '#ffffff'));
+  const s = idleStrip || (idleStrip = quickStrip(`${W}×${H}`, '#ffffff'));
   blitStrip(s, Math.round((W - s.w) / 2), { colorAt: (x) => hsl((x * 4 + t / 20) % 360, .9, .55) });
 };
 let idleStrip = null;
@@ -873,7 +876,7 @@ renderers.text = t => {
   else if (anim === 6) alpha = .12 + .88 * (.5 + .5 * Math.sin(t / (1700 - speed * 13) * Math.PI * 2));
   blitStrip(s, x, { alpha, colorAt });
   if (anim === 7) for (let k = 0; k < 14; k++) {
-    const fx = (k * 37 + 11) % W, fy = Math.floor((t / (140 - speed) + k * 7) % 20) - 2;
+    const fx = (k * 37 + 11) % W, fy = Math.floor((t / (140 - speed) + k * 7) % (H + 4)) - 2;
     setPx(fx + (Math.floor(t / 600 + k) % 2), fy, [220, 235, 255], .9);
   }
 };
@@ -884,7 +887,9 @@ async function sendText() {
   try {
     const blocks = [];
     for (const it of text.items) {
-      blocks.push(it.kind === 'emoji' ? P.emojiBlock(await jpegBytes(it.canvas), H) : P.charBlock(P.packGlyph(it.mask, it.w, H), it.w, H, it.color));
+      blocks.push(it.kind === 'emoji'
+        ? P.emojiBlock(await jpegBytes(it.canvas), GLYPH_HEIGHT)
+        : P.charBlock(P.packGlyph(it.mask, it.w, GLYPH_HEIGHT), it.w, GLYPH_HEIGHT, it.color));
     }
     if (anim === P.ANIMATIONS.SCROLL_RIGHT) blocks.reverse(); // pypixelcolor reverses for right-to-left scrolling
     const payload = P.buildTextPayload(blocks, {
@@ -921,9 +926,25 @@ $('textToDraw').onclick = () => { clearFrame($('bgOn').checked ? hexToRgb($('bgC
 
 // ---------- DRAW ----------
 const draw = { px: new Uint8ClampedArray(W * H * 4), tool: 'pen', undo: [], stroke: null };
+const drawKey = `draw.${W}x${H}`;
 function drawFill(rgb = [0, 0, 0]) { for (let i = 0; i < draw.px.length; i += 4) { draw.px[i] = rgb[0]; draw.px[i + 1] = rgb[1]; draw.px[i + 2] = rgb[2]; draw.px[i + 3] = 255; } }
 function pushUndo() { draw.undo.push(draw.px.slice()); if (draw.undo.length > 50) draw.undo.shift(); }
-const saveDraw = debounce(() => { let s = ''; for (let i = 0; i < draw.px.length; i += 4) s += String.fromCharCode(draw.px[i], draw.px[i + 1], draw.px[i + 2]); store.set('draw', btoa(s)); }, 500);
+const saveDraw = debounce(() => { let s = ''; for (let i = 0; i < draw.px.length; i += 4) s += String.fromCharCode(draw.px[i], draw.px[i + 1], draw.px[i + 2]); store.set(drawKey, btoa(s)); }, 500);
+function restoreDrawing() {
+  drawFill();
+  const saved = store.get(drawKey, null);
+  const [sourceW, sourceH] = saved === null ? P.LED_SIZE_MAP[1] : [W, H];
+  try {
+    const rgb = atob(saved ?? store.get('draw', ''));
+    if (rgb.length !== sourceW * sourceH * 3) return;
+    const sourceLeft = Math.max(0, Math.floor((sourceW - W) / 2));
+    const top = Math.max(0, Math.floor((H - sourceH) / 2));
+    for (let y = 0; y < Math.min(H, sourceH); y++) for (let x = 0; x < Math.min(W, sourceW); x++) {
+      const i = (y * sourceW + sourceLeft + x) * 3;
+      draw.px.set([rgb.charCodeAt(i), rgb.charCodeAt(i + 1), rgb.charCodeAt(i + 2)], ((top + y) * W + x) * 4);
+    }
+  } catch { drawFill(); }
+}
 function getDrawPx(x, y) { const i = (y * W + x) * 4; return [draw.px[i], draw.px[i + 1], draw.px[i + 2]]; }
 function putDrawPx(x, y, rgb) {
   if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -992,9 +1013,7 @@ $('sendDraw').onclick = async () => {
   sendWindows(P.buildWindows('png', png, clamp(+$('drawSlot').value | 0, 0, 255)), 'Drawing');
 };
 $('exportPng').onclick = async () => {
-  const c = drawCanvas(), big = Object.assign(document.createElement('canvas'), { width: W * 8, height: H * 8 });
-  const x = big.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, big.width, big.height);
-  const a = Object.assign(document.createElement('a'), { download: 'ipixel-96x16.png', href: big.toDataURL('image/png') });
+  const a = Object.assign(document.createElement('a'), { download: `ipixel-${W}x${H}.png`, href: drawCanvas().toDataURL('image/png') });
   a.click();
 };
 // Live pixels (set_pixel needs DIY/fun mode; pypixelcolor sends them without waiting for acks)
@@ -1108,13 +1127,13 @@ renderers.clock = t => {
   let hh = d.getHours(); if (!h24) hh = hh % 12 || 12;
   const colon = Math.floor(t / 500) % 2 ? ':' : ' ';
   const time = `${String(hh).padStart(2, '0')}${colon}${String(d.getMinutes()).padStart(2, '0')}`;
-  if ($('clockDate').checked) {
-    const ts = quickStrip(time, '#ffffff'), ds = quickStrip(`${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`, '#ff9d5c');
-    blitStrip(ts, 4); blitStrip(ds, W - ds.w - 4);
-  } else {
-    const s = quickStrip(`${time}${colon}${String(d.getSeconds()).padStart(2, '0')}`, '#ffffff');
-    blitStrip(s, Math.round((W - s.w) / 2));
-  }
+  const showDate = $('clockDate').checked;
+  const previewDate = showDate && Math.floor(t / 3000) % 2 === 1;
+  const label = previewDate
+    ? `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
+    : showDate ? time : `${time}${colon}${String(d.getSeconds()).padStart(2, '0')}`;
+  const s = quickStrip(label, previewDate ? '#ff9d5c' : '#ffffff');
+  blitStrip(s, Math.round((W - s.w) / 2));
 };
 $('sendClock').onclick = async () => {
   const d = new Date();
@@ -1154,8 +1173,9 @@ function setLevels(vals) { vals.forEach((v, i) => { levels[i] = v; eqInputs[i].i
 renderers.rhythm = () => {
   clearFrame();
   levels.forEach((lv, i) => {
-    const h = Math.round(lv / 15 * H), x0 = 4 + i * 8;
-    for (let y = 0; y < h; y++) { const c = hsl(120 - (y / H) * 120, 1, .5); for (let x = 0; x < 7; x++) setPx(x0 + x, H - 1 - y, c); }
+    const h = Math.round(lv / 15 * H);
+    const left = Math.floor(i * W / levels.length), right = Math.floor((i + 1) * W / levels.length) - 1;
+    for (let y = 0; y < h; y++) { const c = hsl(120 - (y / H) * 120, 1, .5); for (let x = left; x < right; x++) setPx(x, H - 1 - y, c); }
   });
 };
 $('sendRhythm').onclick = () => sendCommand(P.cmd.setRhythmMode(+$('rhythmStyle').value, levels), 'rhythm levels');
@@ -1257,9 +1277,7 @@ if ('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(l
   if (bp && bp.address) { const o = new Option(`${bp.name || '(unnamed)'} · ${bp.address} · last used`, bp.address); o.dataset.name = bp.name || ''; $('bridgeDevice').append(o); $('bridgeDevice').value = bp.address; }
   if (location.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $('bridgeUrl').value = `ws://${location.host}/ble`;
   const c = store.get('conn', null); if (c) { $('showAll').checked = !!c.showAll; $('chunkSize').value = c.chunk || 244; $('ackTimeout').value = c.ack || 8; $('transport').value = c.transport || 'auto'; if (c.bridgeUrl) $('bridgeUrl').value = c.bridgeUrl; }
-  drawFill();
-  const d = store.get('draw', null);
-  if (d) try { const s = atob(d); for (let i = 0; i < W * H; i++) draw.px.set([s.charCodeAt(i * 3), s.charCodeAt(i * 3 + 1), s.charCodeAt(i * 3 + 2)], i * 4); } catch { drawFill(); }
+  restoreDrawing();
   swatchRow($('textSwatches'), $('textColor'));
   swatchRow($('drawSwatches'), $('drawColor'));
   setConnState('off');

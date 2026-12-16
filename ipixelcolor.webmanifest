@@ -1,8 +1,8 @@
 {
   "id": "./iPixelcolor.html",
-  "name": "iPixel Color 96×16 Studio",
+  "name": "iPixel Color 64×20 Studio",
   "short_name": "iPixel Color",
-  "description": "Bluetooth controller for iPixel Color 96×16 LED panels: text, drawing, images, GIFs, clock, scoreboard, and music rhythm.",
+  "description": "Bluetooth controller for iPixel Color 64×20 LED panels: text, drawing, images, GIFs, clock, scoreboard, and music rhythm.",
   "lang": "en",
   "start_url": "./iPixelcolor.html",
   "scope": "./",

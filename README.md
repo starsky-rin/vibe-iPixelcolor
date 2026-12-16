@@ -1,6 +1,6 @@
-# iPixel Color 96×16 Studio (PWA)
+# iPixel Color 64×20 Studio (PWA)
 
-Web Bluetooth controller for iPixel Color LED panels (96×16), ported from
+Web Bluetooth controller for iPixel Color LED panels (64×20), ported from
 [pypixelcolor](https://github.com/lucagoc/pypixelcolor). Open `iPixelcolor.html` over HTTPS (e.g. GitHub Pages) or `localhost`
 in Chrome/Edge (desktop or Android), or Bluefy on iPhone/iPad, then press **Connect panel**.
 
@@ -23,8 +23,8 @@ You can force **Local bridge** or **Web Bluetooth** there. The last panel is rem
 | Feature | pypixelcolor command |
 |---|---|
 | Text with inline colors `[#ff0000]…[/]`, emoji, CJK (GNU Unifont), 6 animations, rainbow, speed, background, save slot | `send_text` |
-| Draw on the 96×16 canvas (pen, fill, picker, shift, mirror, undo); live pixel streaming | `send_image`, `set_fun_mode`, `set_pixel` |
-| Images and animated GIFs, resized to 96×16 (crop / fit / stretch) | `send_image` |
+| Draw on the 64×20 canvas (pen, fill, picker, shift, mirror, undo), stream live pixels, and export a 64×20 PNG | `send_image`, `set_fun_mode`, `set_pixel` |
+| Images and animated GIFs, resized to 64×20 (crop / fit / stretch) | `send_image` |
 | Clock styles 0–8, 12/24 h, date; time sync | `set_clock_mode`, `set_time` |
 | Scoreboard and stopwatch | `set_scores`, `set_timer` |
 | 11-band equalizer, with optional live microphone | `set_rhythm_mode`, `set_rhythm_mode_2` |
